@@ -2,6 +2,9 @@
 
 Elkészítettem mindhárom részfeladat teljes megoldását az eredeti skeleton alapján, részletes **magyar nyelvű magyarázó kommentekkel**.
 
+javac AuctionHouse.java
+java AuctionHouse
+
 **AuctionHouse.java**
 
 Teljes, kommentelt, lefordított és tesztelt megoldás
