@@ -347,6 +347,103 @@ A következő feladatok az Oracle adatszótárának nézeteit használják:
 
 A `DBA_` nézetekhez megfelelő jogosultság kell. Ha nincs ilyen hozzáférésed, a saját objektumaidhoz tartozó `USER_` nézetek, illetve a hozzáférhető objektumokra vonatkozó `ALL_` nézetek használhatók, de ezek nem feltétlenül adják vissza az egész adatbázis adatait.
 
+## **Szakaszhossz-kódolás (tömörített bittérkép)**
+
+**Lényege:** ahelyett, hogy minden egyes 0-t eltárolnánk, csak azt tároljuk, hogy két 1-es között hány darab 0 található. Így a sok nullát tartalmazó bitvektorok kevesebb helyet foglalhatnak.
+
+### **1. Kódolás szabályai**
+
+Minden szakasz esetén:
+
+1. Megszámoljuk az 1-es előtti nullákat (`i`).
+2. Átváltjuk `i`-t bináris számrendszerbe.
+3. Megnézzük, hány bitből áll a bináris alak (`j`).
+4. Leírunk `j−1` darab 1-est, majd egy 0-t.
+5. Utánaírjuk `i` bináris alakját.
+
+UW_szakaszhossz_kodolas.docx
+
+| Nullák száma (i) | Bináris alak | Előtag | Kód        |
+| ---------------- | ------------ | ------ | ---------- |
+| 0                | 0            | 0      | `00`       |
+| 1                | 1            | 0      | `01`       |
+| 2                | 10           | 10     | `1010`     |
+| 3                | 11           | 10     | `1011`     |
+| 4                | 100          | 110    | `110100`   |
+| 7                | 111          | 110    | `110111`   |
+| 13               | 1101         | 1110   | `11101101` |
+
+### **2. Példa – kódolás**
+
+Legyen az eredeti bitvektor: `000000010001100`
+
+Felosztjuk 1-esekkel végződő szakaszokra:
+
+00000001
+
+7 db 0
+
+0001
+
+3 db 0
+
+1
+
+0 db 0
+
+00
+
+Elhagyjuk
+
+## **7, 3, 0**
+
+**110**
+
+111
+
+**10**
+
+11
+
+**0**
+
+0
+
+Színes: előtag · Fekete: bináris értékVégeredmény
+
+# **110111101100**
+
+15 bit → 12 bit
+
+A bitvektor végén található nullákat nem kell kódolni, mert a rekordok számának ismeretében visszaállíthatók.
+
+### **3. Példa – visszafejtés**
+
+Kódolt bitvektor: `110111101100`
+
+Mindig az első 0-ig olvasunk, **azt is beleszámítva**. Ez megadja, hogy hány következő bitet kell értelmeznünk.
+
+| Előtag | Következő bitek száma | Bináris érték | Visszaállított szakasz |
+| ------ | --------------------- | ------------- | ---------------------- |
+| `110`  | 3                     | 111 = 7       | `00000001`             |
+| `10`   | 2                     | 11 = 3        | `0001`                 |
+| `0`    | 1                     | 0 = 0         | `1`                    |
+
+Összefűzzük a szakaszokat, majd szükség esetén kipótoljuk a végén nullákkal.&#x20;
+
+UW_szakaszhossz_kodolas.docx
+
+
+
+Eredmény: `000000010001100`
+
+### **Amit a ZH-ra jegyezz meg**
+
+- **Kódolás:** nullák száma → bináris alak → előtag hozzáadása.
+- **Dekódolás:** első nulláig olvasás → ugyanannyi további bit beolvasása → ennyi nulla, majd egy 1-es.
+- A záró nullákat nem kódoljuk.
+- Akkor igazán hatékony, ha sok a nulla és kevés az egyes.
+
 ## 1. Mely tábláknak van csökkenő sorrendben indexelt oszlopuk?
 
 sql
